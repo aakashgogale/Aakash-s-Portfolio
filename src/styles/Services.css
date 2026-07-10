@@ -1,0 +1,127 @@
+.services-section {
+  width: 100%;
+  background-color: var(--bg-cream);
+  padding: 40px clamp(24px, 6vw, 80px) 140px clamp(24px, 6vw, 80px);
+  position: relative;
+}
+
+.services-container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.services-heading {
+  font-family: var(--font-headings);
+  font-weight: 550;
+  font-size: clamp(40px, 6.5vw, 80px);
+  color: var(--text-dark);
+  text-transform: none;
+  letter-spacing: -1.5px;
+  margin-bottom: 64px;
+  text-align: left;
+}
+
+.services-list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.services-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 40px 16px;
+  border-top: 1px solid var(--border-subtle);
+  transition: background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1), padding-left 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.services-row:last-child {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.service-title-col {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.service-number {
+  font-family: var(--font-headings);
+  font-size: clamp(14px, 1.8vw, 18px);
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.service-title {
+  font-family: var(--font-headings);
+  font-weight: 500;
+  font-size: clamp(24px, 3.5vw, 44px);
+  color: var(--text-dark);
+  letter-spacing: -0.8px;
+  line-height: 1.1;
+}
+
+.service-tags-col {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  max-width: 50%;
+  text-align: right;
+}
+
+.service-tag {
+  font-family: var(--font-body);
+  font-size: clamp(13px, 1.4vw, 16px);
+  color: var(--text-muted);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 0.4s ease;
+}
+
+.tag-separator {
+  color: var(--text-muted);
+  opacity: 0.3;
+  margin: 0 6px;
+}
+
+/* Hover Effects for Desktop */
+@media (hover: hover) {
+  .services-row:hover {
+    background-color: rgba(0, 0, 0, 0.015);
+    padding-left: 32px;
+  }
+
+  .services-row:hover .service-tag {
+    color: var(--text-dark);
+  }
+}
+
+/* Tablet & Mobile Responsiveness */
+@media (max-width: 768px) {
+  .services-section {
+    padding: 80px 24px;
+  }
+
+  .services-heading {
+    margin-bottom: 40px;
+  }
+
+  .services-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 28px 8px;
+  }
+
+  .service-tags-col {
+    max-width: 100%;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .service-tag {
+    white-space: normal;
+  }
+}

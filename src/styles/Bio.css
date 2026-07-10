@@ -1,0 +1,233 @@
+.bio-section {
+  width: 100%;
+  background-color: var(--bg-cream);
+  padding: 140px clamp(24px, 6vw, 80px) 0 clamp(24px, 6vw, 80px);
+  position: relative;
+  overflow: hidden;
+}
+
+.bio-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1300px;
+  margin: 0 auto;
+}
+
+.bio-meta-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: clamp(60px, 8vw, 100px);
+  padding: 0 40px;
+  position: relative;
+  z-index: 10;
+}
+
+.bio-meta-left {
+  font-family: var(--font-headings);
+  font-weight: 800;
+  font-size: clamp(36px, 6vw, 76px);
+  color: var(--text-dark);
+  line-height: 0.9;
+  letter-spacing: -3px;
+  text-align: left;
+  user-select: none;
+}
+
+.bio-meta-right {
+  font-family: var(--font-headings);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text-muted);
+  letter-spacing: 1.5px;
+  margin-bottom: 12px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.bio-content-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1.2fr 1fr;
+  gap: 60px;
+  align-items: center;
+  width: 100%;
+}
+
+.bio-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.bio-col-left {
+  justify-content: space-between;
+  padding-bottom: 24px;
+}
+
+.bio-heading {
+  font-family: var(--font-headings);
+  font-weight: 800;
+  font-size: clamp(64px, 8vw, 110px);
+  color: var(--text-dark);
+  line-height: 0.9;
+  letter-spacing: -4px;
+  margin-bottom: 32px;
+}
+
+.bio-intro-text {
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--text-dark);
+}
+
+.bio-highlight {
+  font-weight: 700;
+}
+
+.bio-col-center {
+  justify-content: center;
+  align-items: center;
+}
+
+.bio-duotone-placeholder {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 24px;
+  background-color: transparent;
+  pointer-events: none;
+}
+
+.bio-col-right {
+  justify-content: space-between;
+  padding-bottom: 24px;
+  gap: 40px;
+}
+
+.bio-details {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.bio-detail-paragraph {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.bio-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  font-family: var(--font-headings);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--text-dark);
+  text-decoration: none;
+  align-self: flex-start;
+  transition: opacity 0.3s ease;
+}
+
+.cta-arrow-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--text-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1), color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cta-arrow-svg {
+  width: 16px;
+  height: 16px;
+  transform: rotate(-45deg);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bio-cta-btn:hover .cta-arrow-circle {
+  background-color: var(--text-dark);
+  color: var(--bg-cream);
+}
+
+.bio-cta-btn:hover .cta-arrow-svg {
+  transform: rotate(0deg);
+}
+
+/* Tablet Layout */
+@media (max-width: 1024px) {
+  .bio-content-grid {
+    grid-template-columns: 1.2fr 1fr;
+    gap: 40px;
+  }
+
+  .bio-col-left {
+    grid-column: span 2;
+    padding-bottom: 0;
+  }
+
+  .bio-col-center {
+    grid-column: span 1;
+  }
+
+  .bio-col-right {
+    grid-column: span 1;
+    padding-bottom: 0;
+    justify-content: center;
+  }
+}
+
+/* Mobile Layout */
+@media (max-width: 768px) {
+  .bio-section {
+    padding: 80px 24px;
+  }
+
+  .bio-meta-row {
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 0;
+    margin-bottom: 40px;
+  }
+
+  .bio-meta-left {
+    font-size: clamp(32px, 8vw, 48px);
+    text-align: center;
+  }
+
+  .bio-meta-right {
+    font-size: 11px;
+    margin-bottom: 0;
+    text-align: center;
+  }
+
+  .bio-content-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .bio-col-left,
+  .bio-col-center,
+  .bio-col-right {
+    grid-column: span 1;
+    height: auto;
+    gap: 24px;
+  }
+
+  .bio-heading {
+    margin-bottom: 16px;
+  }
+
+  .bio-duotone-placeholder {
+    max-width: 380px;
+  }
+
+  .bio-cta-btn {
+    margin-top: 12px;
+  }
+}

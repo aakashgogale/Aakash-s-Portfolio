@@ -1,0 +1,159 @@
+.floating-nav-pill {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translate3d(-50%, 0, 0);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  background-color: var(--surface-black);
+  padding: 6px 6px 6px 24px;
+  border-radius: 100px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  min-width: 240px;
+}
+
+.nav-logo {
+  color: var(--text-on-dark);
+  font-family: var(--font-headings);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.5px;
+  cursor: pointer;
+  user-select: none;
+  transition: opacity 0.3s ease;
+}
+
+.nav-logo:hover {
+  opacity: 0.8;
+}
+
+.nav-menu-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: var(--bg-cream);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease;
+}
+
+.nav-menu-btn .dots {
+  font-size: 13px;
+  color: var(--surface-black);
+  font-weight: 900;
+  letter-spacing: -1.5px;
+  line-height: 1;
+  transform: translateY(-1px);
+}
+
+.nav-menu-btn:hover {
+  transform: scale(1.08);
+  background-color: #ffffff;
+}
+
+.nav-menu-btn.active {
+  transform: rotate(90deg);
+}
+
+/* Floating Card Dropdown Menu */
+.floating-card-menu {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  z-index: 1000;
+  width: 320px;
+  max-width: 90vw;
+  background-color: var(--surface-black);
+  padding: 16px 20px 20px 20px;
+  border-radius: 24px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.floating-card-menu .menu-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.floating-card-menu .menu-logo {
+  color: var(--text-on-dark);
+  font-family: var(--font-headings);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.5px;
+}
+
+.floating-card-menu .menu-close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background-color: var(--bg-cream);
+  color: var(--surface-black);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.floating-card-menu .menu-close-btn:hover {
+  background-color: #ffffff;
+  transform: scale(1.05);
+}
+
+.floating-card-menu .menu-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.floating-card-menu .menu-link-wrapper {
+  overflow: hidden;
+  width: 100%;
+}
+
+.floating-card-menu .menu-link {
+  display: inline-block;
+  background-color: var(--bg-cream);
+  color: var(--surface-black);
+  padding: 8px 20px;
+  border-radius: 100px; /* Fully rounded pill shape */
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.floating-card-menu .menu-link:hover {
+  background-color: #ffffff;
+  transform: translateY(-2px);
+}
+
+/* Mobile Responsiveness for Pill Nav */
+@media (max-width: 768px) {
+  .floating-nav-pill {
+    top: 16px;
+    padding: 6px 6px 6px 18px;
+  }
+  .nav-logo {
+    font-size: 16px;
+  }
+}

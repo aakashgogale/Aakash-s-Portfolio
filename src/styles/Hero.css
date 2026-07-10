@@ -1,0 +1,233 @@
+.hero-section {
+  min-height: 100vh;
+  width: 100%;
+  background-color: var(--bg-cream);
+  position: relative;
+  z-index: 50; /* Ensure hero section content overlays bio section during scroll morph */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 120px 24px 60px 24px;
+  overflow: visible; /* CRITICAL: Allows image to scroll down into Bio without clipping */
+}
+
+.hero-title-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 1300px;
+  margin-top: 40px;
+  z-index: 5;
+}
+
+.hero-headline {
+  font-family: var(--font-headings);
+  font-weight: 800;
+  color: var(--text-dark);
+  font-size: clamp(48px, 10.5vw, 150px);
+  line-height: 0.85;
+  letter-spacing: -5px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.title-line-mask {
+  overflow: hidden;
+  display: block;
+  padding: 5px 0;
+}
+
+.hero-title-line-1,
+.hero-title-line-2 {
+  display: block;
+}
+
+/* Floating SVG Shapes */
+.shape-parallax-wrapper {
+  position: absolute;
+  z-index: 10;
+  width: clamp(60px, 9vw, 110px);
+  pointer-events: none;
+}
+
+.sparkle-left {
+  left: 6%;
+  top: -5%;
+}
+
+.sparkle-right {
+  right: 6%;
+  bottom: -5%;
+}
+
+.shape-anim-wrapper {
+  width: 100%;
+  height: 100%;
+}
+
+.glossy-svg {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 15px 30px rgba(0, 0, 0, 0.25));
+}
+
+/* Bottom Metadata & Portrait Row Layout */
+.hero-bottom-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1300px;
+  padding: 0 40px;
+  margin-top: 48px;
+  position: relative;
+  z-index: 20;
+}
+
+.hero-bottom-left {
+  font-family: var(--font-headings);
+  font-weight: 800;
+  font-size: clamp(36px, 6vw, 76px);
+  color: var(--text-dark);
+  line-height: 0.9;
+  letter-spacing: -3px;
+  text-align: left;
+  user-select: none;
+}
+
+.hero-bottom-right {
+  font-family: var(--font-headings);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text-muted);
+  letter-spacing: 1.5px;
+  margin-bottom: 12px; /* aligns text slightly offset from the absolute bottom */
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Morph Portrait Placeholder and Wrapper */
+.hero-portrait-placeholder {
+  position: relative;
+  width: clamp(160px, 15vw, 220px); /* Reduced width for a portrait card look */
+  height: clamp(240px, 22vw, 320px);
+  z-index: 20;
+  -webkit-perspective: 1200px; /* Enables 3D 'rounded' effect */
+  perspective: 1200px;
+}
+
+.hero-portrait-wrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px; /* Starting border radius */
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.1);
+}
+
+.portrait-face {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit; /* inherit radius as it animates */
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  overflow: hidden;
+}
+
+.front-face {
+  transform: rotateY(0deg) translateZ(1px);
+  -webkit-transform: rotateY(0deg) translateZ(1px);
+}
+
+.back-face {
+  transform: rotateY(180deg) translateZ(1px);
+  -webkit-transform: rotateY(180deg) translateZ(1px);
+}
+
+.hero-portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Tablet & Mobile Responsiveness */
+@media (max-width: 1024px) {
+  .hero-headline {
+    letter-spacing: -3px;
+  }
+
+  .sparkle-left {
+    left: 2%;
+    top: -15%;
+  }
+
+  .sparkle-right {
+    right: 2%;
+    bottom: -15%;
+  }
+
+  .hero-bottom-row {
+    padding: 0 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-section {
+    padding-top: 140px;
+    padding-bottom: 60px;
+  }
+
+  .hero-headline {
+    letter-spacing: -2px;
+  }
+
+  .hero-bottom-row {
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+    margin-top: 40px;
+    padding: 0;
+  }
+
+  .hero-portrait-placeholder {
+    width: 220px;
+    height: 220px;
+    order: 1; /* Portrait on top */
+  }
+
+  .hero-bottom-left {
+    font-size: clamp(32px, 8vw, 48px);
+    text-align: center;
+    order: 2; /* ©2026 below image */
+  }
+
+  .hero-bottom-right {
+    font-size: 11px;
+    margin-bottom: 0;
+    text-align: center;
+    order: 3; /* Creating since below ©2026 */
+  }
+
+  .shape-parallax-wrapper {
+    width: 50px;
+  }
+
+  .sparkle-left {
+    top: -25%;
+  }
+
+  .sparkle-right {
+    bottom: -25%;
+  }
+}
+

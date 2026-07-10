@@ -1,0 +1,110 @@
+/* Pinned Transition Container Layout Styles */
+
+/* default/mobile layout: sequential flow */
+.pinned-transition-container {
+  position: relative;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.pinned-section-hero,
+.pinned-section-bio {
+  position: relative;
+  width: 100%;
+  height: auto;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Desktop stacked & pinned layout */
+@media (min-width: 1024px) {
+  .pinned-transition-container {
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .pinned-section-hero {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 5;
+    pointer-events: auto;
+  }
+
+  .pinned-section-hero .hero-section {
+    background-color: transparent !important;
+  }
+
+  /* Force Hero portrait placeholder to use 4/5 aspect ratio to match Bio and prevent image stretching */
+  .pinned-section-hero .hero-portrait-placeholder {
+    aspect-ratio: 4 / 5 !important;
+    height: auto !important;
+  }
+
+  .pinned-section-bio {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 4;
+    pointer-events: none;
+    opacity: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Adjust Bio container height and spacing when inside the pinned transition */
+  .pinned-section-bio .bio-section {
+    height: 100% !important;
+    width: 100% !important;
+    padding-top: 0 !important;
+    padding-bottom: 30px !important; /* Aligns data 30px above the bottom of the viewport */
+    display: flex !important;
+    align-items: flex-end !important; /* Bottom vertical alignment */
+    background-color: transparent !important;
+  }
+
+  /* Limit the final resting size of the flip card in the Bio section */
+  .pinned-section-bio .bio-duotone-placeholder {
+    max-width: 340px !important;
+    margin: 0 auto !important;
+  }
+
+  /* Stretch layout to align texts to the top and bottom of the portrait card */
+  .pinned-section-bio .bio-content-grid {
+    align-items: stretch !important;
+  }
+
+  .pinned-section-bio .bio-col-left,
+  .pinned-section-bio .bio-col-right {
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    padding-bottom: 0 !important; /* Override standard padding for exact alignment */
+  }
+
+  /* GPU Acceleration and performance optimizations */
+  .hero-portrait-wrapper {
+    will-change: transform, border-radius, box-shadow;
+  }
+
+  .hero-portrait-placeholder {
+    will-change: transform;
+  }
+
+  .hero-headline,
+  .hero-bottom-left,
+  .hero-bottom-right,
+  .sparkle-left,
+  .sparkle-right,
+  .bio-col-left,
+  .bio-col-right {
+    will-change: transform, opacity;
+  }
+}
