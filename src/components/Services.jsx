@@ -26,18 +26,27 @@ export default function Services() {
   ];
 
   useGSAP(() => {
-    gsap.from('.services-row', {
-      y: 60,
-      x: -25,
-      opacity: 0,
-      duration: 0.8,
-      stagger: 0.12,
-      ease: 'power3.out',
-      scrollTrigger: {
-        trigger: servicesRef.current,
-        start: 'top 80%',
-        toggleActions: 'play none none reverse',
-      },
+    let mm = gsap.matchMedia();
+
+    mm.add({
+      isDesktop: "(min-width: 769px)",
+      isMobile: "(max-width: 768px)"
+    }, (context) => {
+      let { isMobile } = context.conditions;
+
+      gsap.from('.services-row', {
+        y: isMobile ? 30 : 60,
+        x: isMobile ? 0 : -25, // Remove x translation on mobile to avoid overflow
+        opacity: 0,
+        duration: 0.8,
+        stagger: 0.12,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: servicesRef.current,
+          start: 'top 85%',
+          toggleActions: 'play none none reverse',
+        },
+      });
     });
   }, { scope: servicesRef });
 

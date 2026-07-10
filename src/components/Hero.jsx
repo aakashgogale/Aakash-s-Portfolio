@@ -11,99 +11,118 @@ export default function Hero({ animatedByGSAP = false }) {
   const portraitRef = useRef(null);
 
   useGSAP(() => {
-    // 1. Initial page load fade-ins
-    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-    tl.from('.hero-title-line-1', { y: 100, opacity: 0, duration: 1.0, delay: 0.2 })
-      .from('.hero-title-line-2', { y: 100, opacity: 0, duration: 1.0 }, '-=0.8')
-      .from('.hero-portrait-placeholder', { scale: 0.9, opacity: 0, duration: 1.2 }, '-=0.8')
-      .from('.hero-bottom-left span', { x: -40, opacity: 0, duration: 0.8 }, '-=1.0')
-      .from('.hero-bottom-right span', { x: 40, opacity: 0, duration: 0.8 }, '-=1.0')
-      .from('.sparkle-left .shape-anim-wrapper', { scale: 0, opacity: 0, duration: 0.8 }, '-=1.0')
-      .from('.sparkle-right .shape-anim-wrapper', { scale: 0, opacity: 0, duration: 0.8 }, '-=1.0');
+    let mm = gsap.matchMedia();
 
-    // 2. Slow continuous floating + rotating loops for SVGs
-    gsap.to('.sparkle-left .shape-anim-wrapper', {
-      y: 10,
-      rotation: 360,
-      duration: 12,
-      repeat: -1,
-      yoyo: true,
-      ease: 'sine.inOut',
-    });
+    mm.add({
+      isDesktop: "(min-width: 769px)",
+      isMobile: "(max-width: 768px)"
+    }, (context) => {
+      let { isDesktop, isMobile } = context.conditions;
 
-    gsap.to('.sparkle-right .shape-anim-wrapper', {
-      y: -10,
-      rotation: -360,
-      duration: 15,
-      repeat: -1,
-      yoyo: true,
-      ease: 'sine.inOut',
-    });
+      // 1. Initial page load fade-ins
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+      tl.from('.hero-title-line-1', { y: isMobile ? 60 : 100, opacity: 0, duration: 1.0, delay: 0.2 })
+        .from('.hero-title-line-2', { y: isMobile ? 60 : 100, opacity: 0, duration: 1.0 }, '-=0.8')
+        .from('.hero-portrait-placeholder', { scale: 0.9, opacity: 0, duration: 1.2 }, '-=0.8')
+        .from('.hero-bottom-left span', { x: -40, opacity: 0, duration: 0.8 }, '-=1.0')
+        .from('.hero-bottom-right span', { x: 40, opacity: 0, duration: 0.8 }, '-=1.0')
+        .from('.sparkle-left .shape-anim-wrapper', { scale: 0, opacity: 0, duration: 0.8 }, '-=1.0')
+        .from('.sparkle-right .shape-anim-wrapper', { scale: 0, opacity: 0, duration: 0.8 }, '-=1.0');
 
-    if (animatedByGSAP) {
-      return;
-    }
+      // 2. Slow continuous floating + rotating loops for SVGs
+      gsap.to('.sparkle-left .shape-anim-wrapper', {
+        y: isMobile ? 5 : 10,
+        rotation: 360,
+        duration: 12,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+      });
 
-    // 3. Dynamic Scroll Trigger for Portrait Image morphing down to Bio section
-    const targetY = () => {
-      const heroImg = document.querySelector('.hero-portrait-wrapper');
-      const bioCard = document.querySelector('.bio-duotone-placeholder');
-      if (heroImg && bioCard) {
-        const heroRect = heroImg.getBoundingClientRect();
-        const bioRect = bioCard.getBoundingClientRect();
-        const scrollTop = window.scrollY || document.documentElement.scrollTop;
-        const heroTop = heroRect.top + scrollTop;
-        const bioTop = bioRect.top + scrollTop;
-        // Since we are scrolling down, we calculate the document offset difference
-        return bioTop - heroTop;
+      gsap.to('.sparkle-right .shape-anim-wrapper', {
+        y: isMobile ? -5 : -10,
+        rotation: -360,
+        duration: 15,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+      });
+
+      if (animatedByGSAP) {
+        return;
       }
-      return window.innerHeight * 0.85;
-    };
 
-    const targetWidth = () => {
-      const bioCard = document.querySelector('.bio-duotone-placeholder');
-      return bioCard ? bioCard.offsetWidth : 320;
-    };
+      // 3. Dynamic Scroll Trigger for Portrait Image morphing down to Bio section
+      const morphTimeline = gsap.timeline({
+        scrollTrigger: {
+          trigger: '.hero-section',
+          start: 'bottom bottom',
+          end: 'bottom top',
+          scrub: true,
+          invalidateOnRefresh: true,
+        }
+      });
 
-    const targetHeight = () => {
-      const bioCard = document.querySelector('.bio-duotone-placeholder');
-      return bioCard ? bioCard.offsetHeight : 400;
-    };
+      if (isDesktop) {
+        const targetY = () => {
+          const heroImg = document.querySelector('.hero-portrait-wrapper');
+          const bioCard = document.querySelector('.bio-duotone-placeholder');
+          if (heroImg && bioCard) {
+            const heroRect = heroImg.getBoundingClientRect();
+            const bioRect = bioCard.getBoundingClientRect();
+            const scrollTop = window.scrollY || document.documentElement.scrollTop;
+            const heroTop = heroRect.top + scrollTop;
+            const bioTop = bioRect.top + scrollTop;
+            return bioTop - heroTop;
+          }
+          return window.innerHeight * 0.85;
+        };
 
-    const initialWidth = () => Math.max(240, Math.min(window.innerWidth * 0.22, 320));
-    const initialHeight = () => Math.max(240, Math.min(window.innerWidth * 0.22, 320));
+        const targetWidth = () => {
+          const bioCard = document.querySelector('.bio-duotone-placeholder');
+          return bioCard ? bioCard.offsetWidth : 320;
+        };
 
-    const morphTimeline = gsap.timeline({
-      scrollTrigger: {
-        trigger: '.hero-section',
-        start: 'bottom bottom',
-        end: 'bottom top',
-        scrub: true,
-        invalidateOnRefresh: true,
+        const targetHeight = () => {
+          const bioCard = document.querySelector('.bio-duotone-placeholder');
+          return bioCard ? bioCard.offsetHeight : 400;
+        };
+
+        // Morph the wrapper position and dimensions smoothly
+        morphTimeline.to('.hero-portrait-wrapper', {
+          y: targetY,
+          width: targetWidth,
+          height: targetHeight,
+          borderRadius: '24px',
+          boxShadow: '0 24px 50px rgba(255, 51, 0, 0.15)',
+          ease: 'power2.inOut',
+          duration: 1,
+        }, 0);
+
+        // Continuous 3D flip (0 to 180 degrees) over the entire scroll path
+        morphTimeline.to('.hero-portrait-wrapper', {
+          rotationY: 180, // 3D Flip
+          ease: 'none',
+          duration: 1,
+        }, 0);
+      } else {
+        // On Mobile: Simplistic fade out and flip, instead of flying to bio section
+        morphTimeline.to('.hero-portrait-wrapper', {
+          opacity: 0.2,
+          scale: 0.8,
+          rotationY: 180, // 3D Flip
+          ease: 'none',
+          duration: 1,
+        }, 0);
       }
     });
-
-    // Morph the wrapper position and dimensions smoothly
-    morphTimeline.to('.hero-portrait-wrapper', {
-      y: targetY,
-      width: targetWidth,
-      height: targetHeight,
-      borderRadius: '24px', // Keep it card shaped, gently morphing radius if needed
-      boxShadow: '0 24px 50px rgba(255, 51, 0, 0.15)',
-      ease: 'power2.inOut',
-      duration: 1,
-    }, 0);
-
-    // Continuous 3D flip (0 to 180 degrees) over the entire scroll path
-    morphTimeline.to('.hero-portrait-wrapper', {
-      rotationY: 180, // 3D Flip
-      ease: 'none',
-      duration: 1,
-    }, 0);
   }, { scope: heroRef });
 
   // 4. Mouse Move Cursor Parallax (shapes shift opposite to cursor)
   useEffect(() => {
+    // Only execute parallax on desktop
+    if (window.innerWidth <= 768) return;
+
     const handleMouseMove = (e) => {
       const { clientX, clientY } = e;
       const width = window.innerWidth;

@@ -38,37 +38,50 @@ export default function Projects() {
 
   // GSAP ScrollTrigger card reveals for Row 1 and Row 2 separately
   useGSAP(() => {
-    // Row 1 reveal
-    gsap.from('.row-1 .project-card', {
-      y: 60,
-      opacity: 0,
-      duration: 0.8,
-      stagger: 0.15,
-      ease: 'power3.out',
-      scrollTrigger: {
-        trigger: '.row-1',
-        start: 'top 85%',
-        toggleActions: 'play none none reverse',
-      },
-    });
+    let mm = gsap.matchMedia();
 
-    // Row 2 reveal
-    gsap.from('.row-2 .project-card', {
-      y: 60,
-      opacity: 0,
-      duration: 0.8,
-      stagger: 0.15,
-      ease: 'power3.out',
-      scrollTrigger: {
-        trigger: '.row-2',
-        start: 'top 85%',
-        toggleActions: 'play none none reverse',
-      },
+    mm.add({
+      isDesktop: "(min-width: 769px)",
+      isMobile: "(max-width: 768px)"
+    }, (context) => {
+      let { isMobile } = context.conditions;
+
+      const staggerValue = isMobile ? 0.1 : 0.15; 
+      const yOffset = isMobile ? 30 : 60;
+
+      // Row 1 reveal
+      gsap.from('.row-1 .project-card', {
+        y: yOffset,
+        opacity: 0,
+        duration: 0.8,
+        stagger: staggerValue,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: '.row-1',
+          start: 'top 85%',
+          toggleActions: 'play none none reverse',
+        },
+      });
+
+      // Row 2 reveal
+      gsap.from('.row-2 .project-card', {
+        y: yOffset,
+        opacity: 0,
+        duration: 0.8,
+        stagger: staggerValue,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: '.row-2',
+          start: 'top 85%',
+          toggleActions: 'play none none reverse',
+        },
+      });
     });
   }, { scope: containerRef });
 
   // Custom Cursor Mouse Follower
   const handleMouseMove = (e) => {
+    if (window.innerWidth <= 768) return; // Disable custom cursor on mobile
     if (cursorRef.current && hoveredCard !== null) {
       // Position cursor relative to the viewport
       gsap.to(cursorRef.current, {
@@ -82,6 +95,7 @@ export default function Projects() {
   };
 
   const handleMouseEnter = (id) => {
+    if (window.innerWidth <= 768) return;
     setHoveredCard(id);
     gsap.to(cursorRef.current, {
       scale: 1,
@@ -92,6 +106,7 @@ export default function Projects() {
   };
 
   const handleMouseLeave = () => {
+    if (window.innerWidth <= 768) return;
     setHoveredCard(null);
     gsap.to(cursorRef.current, {
       scale: 0,

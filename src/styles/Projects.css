@@ -196,4 +196,8 @@
   .project-info {
     margin-top: 16px;
   }
+  
+  .projects-custom-cursor {
+    display: none !important;
+  }
 }
