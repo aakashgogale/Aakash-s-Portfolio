@@ -10,11 +10,11 @@ export default function useLenis() {
   useEffect(() => {
     // Initialize Lenis
     const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // smooth easeOutExpo
+      lerp: 0.07, // Use linear interpolation for that premium inertia feel
+      wheelMultiplier: 1.1, // Slightly faster wheel scroll
       smoothWheel: true,
-      wheelMultiplier: 1,
-      autoResize: true,
+      smoothTouch: false, // Touch scrolling is usually best left native, but can be enabled if desired
+      syncTouch: true,
     });
 
     // Update ScrollTrigger on scroll
