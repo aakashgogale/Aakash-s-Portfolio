@@ -1,217 +1,192 @@
-import { useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { useCallback, useRef, useState } from 'react';
 import { useGSAP } from '@gsap/react';
-import { gsap } from 'gsap';
+import { gsap, ScrollTrigger, prefersReducedMotion } from '../lib/motion';
+import { featuredProjects } from '../data/portfolio';
+import RevealText from './ui/RevealText';
+import Magnetic from './ui/Magnetic';
+import { ArrowIcon, ExternalIcon, GithubIcon } from './ui/Icons';
+import ProjectVisual from './projects/ProjectVisual';
+import ProjectCaseStudy from './projects/ProjectCaseStudy';
+import MoreProjects from './projects/MoreProjects';
 import '../styles/Projects.css';
 
+const STACK_QUERY = '(min-width: 900px) and (min-height: 620px)';
+const pinTop = (i) => Math.round(window.innerHeight * 0.1) + i * 18;
+const pad = (n) => String(n).padStart(2, '0');
+
 export default function Projects() {
-  const containerRef = useRef(null);
-  const cursorRef = useRef(null);
-  const [hoveredCard, setHoveredCard] = useState(null);
+  const sectionRef = useRef(null);
+  const [openIndex, setOpenIndex] = useState(-1);
+  const total = featuredProjects.length;
 
-  const projects = [
-    {
-      id: 1,
-      name: 'Damas',
-      category: 'Agency Framer Template',
-      image: 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=800&h=500&q=80',
-    },
-    {
-      id: 2,
-      name: 'Najm',
-      category: 'SaaS Framer Template',
-      image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&h=500&q=80',
-    },
-    {
-      id: 3,
-      name: 'Ximo',
-      category: 'SaaS Framer Template',
-      image: 'https://images.unsplash.com/photo-1581291518633-83b4ebd1d83e?auto=format&fit=crop&w=800&h=500&q=80',
-    },
-    {
-      id: 4,
-      name: 'Abian',
-      category: 'Studio Framer Template',
-      image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&h=500&q=80',
-    },
-  ];
+  const open = useCallback((i) => setOpenIndex(i), []);
+  const close = useCallback(() => setOpenIndex(-1), []);
+  const next = useCallback(() => setOpenIndex((i) => (i + 1) % total), [total]);
 
-  // GSAP ScrollTrigger card reveals for Row 1 and Row 2 separately
   useGSAP(() => {
-    let mm = gsap.matchMedia();
+    const reduced = prefersReducedMotion();
+    const wraps = gsap.utils.toArray('.work-card-wrap');
+    const mm = gsap.matchMedia();
 
-    mm.add({
-      isDesktop: "(min-width: 769px)",
-      isMobile: "(max-width: 768px)"
-    }, (context) => {
-      let { isMobile } = context.conditions;
-
-      const staggerValue = isMobile ? 0.1 : 0.15; 
-      const yOffset = isMobile ? 30 : 60;
-
-      // Row 1 reveal
-      gsap.from('.row-1 .project-card', {
-        y: yOffset,
-        opacity: 0,
-        duration: 0.8,
-        stagger: staggerValue,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: '.row-1',
-          start: 'top 85%',
-          toggleActions: 'play none none reverse',
-        },
-      });
-
-      // Row 2 reveal
-      gsap.from('.row-2 .project-card', {
-        y: yOffset,
-        opacity: 0,
-        duration: 0.8,
-        stagger: staggerValue,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: '.row-2',
-          start: 'top 85%',
-          toggleActions: 'play none none reverse',
-        },
-      });
-    });
-  }, { scope: containerRef });
-
-  // Custom Cursor Mouse Follower
-  const handleMouseMove = (e) => {
-    if (window.innerWidth <= 768) return; // Disable custom cursor on mobile
-    if (cursorRef.current && hoveredCard !== null) {
-      // Position cursor relative to the viewport
-      gsap.to(cursorRef.current, {
-        x: e.clientX,
-        y: e.clientY,
-        duration: 0.1,
-        ease: 'power2.out',
-        overwrite: 'auto',
+    // Card copy rises in as each card arrives (all sizes)
+    if (!reduced) {
+      wraps.forEach((wrap) => {
+        gsap.from(wrap.querySelectorAll('.wc-reveal'), {
+          y: 36,
+          opacity: 0,
+          duration: 1,
+          ease: 'expo.out',
+          stagger: 0.07,
+          scrollTrigger: { trigger: wrap, start: 'top 70%', once: true },
+        });
       });
     }
-  };
 
-  const handleMouseEnter = (id) => {
-    if (window.innerWidth <= 768) return;
-    setHoveredCard(id);
-    gsap.to(cursorRef.current, {
-      scale: 1,
-      opacity: 1,
-      duration: 0.3,
-      ease: 'power2.out',
+    // Desktop: pinned stack — each card pins, then recedes as the next slides over it
+    mm.add(STACK_QUERY, () => {
+      if (reduced) return;
+
+      wraps.forEach((wrap, i) => {
+        ScrollTrigger.create({
+          trigger: wrap,
+          start: () => `top ${pinTop(i)}px`,
+          endTrigger: '.work-stack',
+          end: 'bottom bottom',
+          pin: true,
+          pinSpacing: false,
+          invalidateOnRefresh: true,
+        });
+
+        // Depth parallax inside the visual while the card travels up
+        wrap.querySelectorAll('.pv-layer').forEach((layer) => {
+          const depth = parseFloat(layer.dataset.depth) || 1;
+          gsap.fromTo(layer, { y: 70 * depth }, {
+            y: 0,
+            ease: 'none',
+            scrollTrigger: { trigger: wrap, start: 'top bottom', end: () => `top ${pinTop(i)}px`, scrub: true, invalidateOnRefresh: true },
+          });
+        });
+
+        const nextWrap = wraps[i + 1];
+        if (!nextWrap) return;
+        const recede = {
+          trigger: nextWrap,
+          start: 'top bottom',
+          end: () => `top ${pinTop(i + 1)}px`,
+          scrub: true,
+          invalidateOnRefresh: true,
+        };
+        gsap.to(wrap.querySelector('.work-card'), { scale: 0.9, ease: 'none', scrollTrigger: recede });
+        gsap.to(wrap.querySelector('.work-card-shade'), { opacity: 0.65, ease: 'none', scrollTrigger: { ...recede } });
+      });
     });
-  };
 
-  const handleMouseLeave = () => {
-    if (window.innerWidth <= 768) return;
-    setHoveredCard(null);
-    gsap.to(cursorRef.current, {
-      scale: 0,
-      opacity: 0,
-      duration: 0.3,
-      ease: 'power2.out',
+    // Smaller screens: the visual settles into place as it scrolls in.
+    // Transform-only so the compositor does the work (clip-path would repaint every frame).
+    mm.add(`not all and ${STACK_QUERY}`, () => {
+      if (reduced) return;
+      wraps.forEach((wrap) => {
+        const visual = wrap.querySelector('.work-card-visual');
+        gsap.fromTo(
+          visual.querySelector('.pv'),
+          { scale: 1.12, yPercent: 6 },
+          {
+            scale: 1,
+            yPercent: 0,
+            ease: 'none',
+            scrollTrigger: { trigger: wrap, start: 'top bottom', end: 'top 35%', scrub: true },
+          },
+        );
+      });
     });
-  };
+  }, { scope: sectionRef });
 
-  const handleViewAllClick = (e) => {
-    e.preventDefault();
-    const element = document.querySelector('#contact');
-    if (element) {
-      if (window.lenis) {
-        window.lenis.scrollTo(element, { offset: 0, duration: 1.5 });
-      } else {
-        element.scrollIntoView({ behavior: 'smooth' });
-      }
-    }
-  };
+  const active = openIndex >= 0 ? featuredProjects[openIndex] : null;
 
   return (
-    <section ref={containerRef} id="work" className="projects-section" onMouseMove={handleMouseMove}>
-      {/* Custom Follower Cursor */}
-      <div 
-        ref={cursorRef} 
-        className="projects-custom-cursor"
-        style={{
-          display: hoveredCard !== null ? 'flex' : 'none',
-        }}
-      >
-        View
-      </div>
-
+    <section ref={sectionRef} id="work" className="projects-section">
       <div className="projects-container">
-        {/* Header Row */}
-        <div className="projects-header">
-          <h2 className="projects-heading">
-            Featured <br /> Projects
-          </h2>
-          <a href="#contact" className="view-all-link" onClick={handleViewAllClick}>
-            <span>View All Work</span>
-            <span className="view-all-arrow-box">
-              <svg viewBox="0 0 24 24" className="view-all-arrow-svg">
-                <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </span>
-          </a>
+        <header className="projects-header">
+          <div>
+            <span className="eyebrow">Selected work</span>
+            <RevealText className="projects-heading">{'Featured\nProjects'}</RevealText>
+          </div>
+          <div className="projects-header-side">
+            <span className="projects-count">({pad(total)})</span>
+            <p>
+              Real products, live in production — from real-time delivery platforms to developer tools.
+              Open any card for the full case study.
+            </p>
+          </div>
+        </header>
+
+        <div className="work-stack">
+          {featuredProjects.map((p, i) => (
+            <div className="work-card-wrap" key={p.slug} style={{ zIndex: i + 1 }}>
+              <article className="work-card" style={{ '--card-accent': p.theme.accent }} aria-labelledby={`wc-${p.slug}`}>
+                <div className="work-card-shade" aria-hidden="true" />
+
+                <div className="work-card-info">
+                  <div className="wc-top wc-reveal">
+                    <span className="wc-index">{pad(i + 1)}<span>/{pad(total)}</span></span>
+                    <span className="wc-meta">{p.type}</span>
+                    <span className="wc-meta">{p.year}</span>
+                  </div>
+
+                  <div className="wc-main">
+                    <h3 id={`wc-${p.slug}`} className="wc-name wc-reveal">{p.name}</h3>
+                    <p className="wc-tagline wc-reveal">{p.tagline}</p>
+                    <p className="wc-summary wc-reveal">{p.summary}</p>
+                  </div>
+
+                  <div className="wc-bottom wc-reveal">
+                    <ul className="wc-stack" aria-label="Tech stack">
+                      {p.stack.slice(0, 5).map((s) => (
+                        <li key={s}>{s}</li>
+                      ))}
+                      {p.stack.length > 5 && <li className="wc-stack-more">+{p.stack.length - 5}</li>}
+                    </ul>
+
+                    <div className="wc-actions">
+                      <Magnetic strength={0.25}>
+                        <button type="button" className="pill-btn pill-btn--light" onClick={() => open(i)}>
+                          View case study
+                          <span className="pill-btn-arrow"><ArrowIcon /></span>
+                        </button>
+                      </Magnetic>
+                      {p.live && (
+                        <a className="wc-link" href={p.live} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} live site`}>
+                          Live <ExternalIcon className="wc-link-icon" />
+                        </a>
+                      )}
+                      {p.code && (
+                        <a className="wc-link wc-link--icon" href={p.code} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} source code on GitHub`}>
+                          <GithubIcon className="wc-gh" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="work-card-visual" data-cursor="View case" onClick={() => open(i)}>
+                  <ProjectVisual project={p} />
+                </div>
+              </article>
+            </div>
+          ))}
         </div>
 
-        {/* 2x2 Grid wrapped in animated row groups */}
-        <div className="projects-grid">
-          {/* Row 1 (first 2 projects) */}
-          <div className="projects-row-group row-1">
-            {projects.slice(0, 2).map((project) => (
-              <div 
-                className="project-card" 
-                key={project.id}
-                onMouseEnter={() => handleMouseEnter(project.id)}
-                onMouseLeave={handleMouseLeave}
-              >
-                <div className="project-image-container">
-                  <motion.img 
-                    src={project.image} 
-                    alt={project.name} 
-                    className="project-image"
-                    whileHover={{ scale: 1.03 }}
-                    transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                  />
-                </div>
-                <div className="project-info">
-                  <h3 className="project-name">{project.name}</h3>
-                  <span className="project-category">{project.category}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Row 2 (second 2 projects) */}
-          <div className="projects-row-group row-2">
-            {projects.slice(2, 4).map((project) => (
-              <div 
-                className="project-card" 
-                key={project.id}
-                onMouseEnter={() => handleMouseEnter(project.id)}
-                onMouseLeave={handleMouseLeave}
-              >
-                <div className="project-image-container">
-                  <motion.img 
-                    src={project.image} 
-                    alt={project.name} 
-                    className="project-image"
-                    whileHover={{ scale: 1.03 }}
-                    transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                  />
-                </div>
-                <div className="project-info">
-                  <h3 className="project-name">{project.name}</h3>
-                  <span className="project-category">{project.category}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        <MoreProjects />
       </div>
+
+      <ProjectCaseStudy
+        project={active}
+        index={openIndex}
+        total={total}
+        nextName={featuredProjects[(openIndex + 1) % total].name}
+        onClose={close}
+        onNext={next}
+      />
     </section>
   );
 }

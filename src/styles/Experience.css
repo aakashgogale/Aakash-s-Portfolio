@@ -1,0 +1,228 @@
+.exp-section {
+  padding: 40px clamp(10px, 2vw, 24px);
+  background: var(--bg-cream);
+}
+
+.exp-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  background: var(--surface-black);
+  color: var(--text-on-dark);
+  border-radius: clamp(24px, 3vw, 40px);
+  padding: clamp(64px, 9vw, 130px) clamp(20px, 6vw, 100px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: clamp(48px, 7vw, 120px);
+}
+
+.exp-left {
+  align-self: start;
+  position: sticky;
+  top: 15vh;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.exp-eyebrow {
+  color: var(--muted-on-dark);
+}
+
+.exp-heading {
+  font-family: var(--font-headings);
+  font-weight: 600;
+  font-size: clamp(44px, 6vw, 88px);
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+}
+
+.exp-intro {
+  max-width: 400px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--muted-on-dark);
+}
+
+.exp-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border-on-dark);
+}
+
+.exp-stat {
+  display: flex;
+  flex-direction: column-reverse; /* number above label, dt/dd order kept for semantics */
+  justify-content: flex-end; /* top-align so numbers line up when a label wraps */
+  gap: 6px;
+}
+
+.exp-stat-number {
+  font-family: var(--font-headings);
+  font-weight: 600;
+  font-size: clamp(32px, 3.6vw, 52px);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.exp-stat-suffix {
+  color: var(--accent);
+}
+
+.exp-stat-label {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted-on-dark);
+}
+
+/* Timeline */
+.exp-timeline {
+  position: relative;
+  padding-left: 44px;
+}
+
+.exp-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 72px;
+}
+
+.exp-line {
+  position: absolute;
+  left: 7px;
+  top: 8px;
+  bottom: 8px;
+  width: 1px;
+  background: var(--border-on-dark);
+}
+
+.exp-line-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform-origin: 50% 0%;
+  will-change: transform;
+}
+
+.exp-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.exp-dot {
+  position: absolute;
+  left: -44px;
+  top: 4px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--surface-black);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  transition: background-color 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease;
+}
+
+.exp-item.is-active .exp-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 6px rgba(227, 38, 27, 0.2);
+}
+
+.exp-period {
+  font-family: var(--font-headings);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.exp-role {
+  font-family: var(--font-headings);
+  font-weight: 600;
+  font-size: clamp(26px, 2.8vw, 40px);
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.exp-org {
+  font-family: var(--font-headings);
+  font-weight: 500;
+  font-size: 17px;
+  color: var(--text-on-dark);
+  opacity: 0.8;
+}
+
+.exp-desc {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--muted-on-dark);
+  max-width: 520px;
+}
+
+.exp-tags {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.exp-tags li {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 100px;
+  border: 1px solid var(--border-on-dark);
+  color: var(--text-on-dark);
+}
+
+@media (max-width: 900px) {
+  .exp-inner {
+    grid-template-columns: 1fr;
+  }
+
+  .exp-left {
+    position: static;
+  }
+}
+
+@media (max-width: 768px) {
+  .exp-section {
+    padding: 24px 10px;
+  }
+
+  .exp-inner {
+    padding: 64px 22px;
+    gap: 56px;
+  }
+
+  .exp-stats {
+    gap: 10px;
+  }
+
+  .exp-stat-label {
+    font-size: 11px;
+  }
+
+  .exp-timeline {
+    padding-left: 34px;
+  }
+
+  .exp-list {
+    gap: 52px;
+  }
+
+  .exp-dot {
+    left: -34px;
+  }
+
+  .exp-desc {
+    font-size: 15px;
+  }
+}

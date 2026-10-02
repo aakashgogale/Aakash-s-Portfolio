@@ -37,12 +37,40 @@
 .title-line-mask {
   overflow: hidden;
   display: block;
-  padding: 5px 0;
+  padding: 0.06em 0 0.02em;
 }
 
 .hero-title-line-1,
 .hero-title-line-2 {
   display: block;
+}
+
+.hero-char {
+  display: inline-block;
+}
+
+.hero-eyebrow {
+  position: absolute;
+  top: -48px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  font-family: var(--font-headings);
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.hero-eyebrow-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 
 /* Floating SVG Shapes */
@@ -85,6 +113,16 @@
   margin-top: 48px;
   position: relative;
   z-index: 20;
+}
+
+.hero-bottom-left,
+.hero-bottom-right {
+  overflow: hidden;
+}
+
+.hero-bottom-left span,
+.hero-bottom-right span {
+  display: inline-block;
 }
 
 .hero-bottom-left {
@@ -181,10 +219,30 @@
   }
 }
 
+/* Below the pinned-desktop breakpoint: centre the stack instead of pushing
+   headline and portrait to opposite edges of a tall screen */
+@media (max-width: 1023px) {
+  .hero-section {
+    min-height: 100svh;
+    justify-content: center;
+    gap: clamp(40px, 7vh, 88px);
+  }
+
+  .hero-bottom-row {
+    margin-top: 0;
+  }
+
+  .hero-portrait-placeholder {
+    width: clamp(200px, 30vw, 280px);
+    height: auto;
+    aspect-ratio: 4 / 5;
+  }
+}
+
 @media (max-width: 768px) {
   .hero-section {
-    padding-top: 120px;
-    padding-bottom: 40px;
+    padding-top: 130px;
+    padding-bottom: 48px;
     overflow-x: hidden; /* Prevent horizontal scroll on mobile */
   }
 
@@ -193,17 +251,28 @@
     font-size: clamp(40px, 12vw, 80px); /* slightly larger on very small screens, capped lower */
   }
 
+  .hero-eyebrow {
+    top: -44px;
+    font-size: 11px;
+    letter-spacing: 0.6px;
+    gap: 8px;
+  }
+
+  .hero-eyebrow-name {
+    display: none;
+  }
+
   .hero-bottom-row {
     flex-direction: column;
     align-items: center;
-    gap: 24px;
-    margin-top: 32px;
+    gap: 20px;
     padding: 0;
   }
 
   .hero-portrait-placeholder {
-    width: 200px;
-    height: 200px;
+    width: min(58vw, 240px);
+    height: auto;
+    aspect-ratio: 4 / 5;
     order: 1; /* Portrait on top */
   }
 

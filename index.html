@@ -1,19 +1,40 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="is-loading">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/img/imgone.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    
-    <!-- SEO Meta Tags -->
-    <title>Aakash | Software Engineer & Creative Developer</title>
-    <meta name="description" content="Personal portfolio of Aakash, a software engineer and creative developer specializing in building high-performance, interactive, and modern web experiences." />
-    <meta name="keywords" content="Software Engineer, Creative Developer, React Developer, GSAP, Web Animations, Portfolio, Frontend Engineer" />
-    <meta name="author" content="Aakash" />
-    
-    <!-- Font Imports -->
-    <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700,800&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#111111" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+
+    <!-- SEO -->
+    <title>Aakash Gogale | Full-stack Developer & Creative Engineer</title>
+    <meta name="description" content="Aakash Gogale — full-stack developer in Indore, India, building fast, animated web products: real-time platforms, developer tools and polished storefronts." />
+    <meta name="keywords" content="Aakash Gogale, Full-stack Developer, React Developer, MERN, Node.js, GSAP, Web Animations, Portfolio, Indore" />
+    <meta name="author" content="Aakash Gogale" />
+
+    <!-- Social previews -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Aakash Gogale — Full-stack Developer" />
+    <meta property="og:description" content="Fast, animated web products — real-time platforms, developer tools and polished storefronts." />
+    <meta property="og:image" content="/img/og-image.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Fonts: connect early, load only the weights in use -->
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <!-- Hero portrait is above the fold: fetch it with the HTML -->
+    <link rel="preload" as="image" href="/img/portrait-mono.webp" type="image/webp" fetchpriority="high" />
+
+    <style>
+      /* Paint the loader colour before JS boots, so there is no flash */
+      html.is-loading, html.is-loading body { background: #111111; overflow: hidden; }
+    </style>
   </head>
   <body>
     <div id="root"></div>

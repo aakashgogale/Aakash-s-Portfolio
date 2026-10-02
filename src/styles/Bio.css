@@ -99,6 +99,15 @@
   pointer-events: none;
 }
 
+.bio-portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  display: block;
+  border-radius: inherit;
+}
+
 .bio-col-right {
   justify-content: space-between;
   padding-bottom: 24px;
@@ -224,7 +233,10 @@
   }
 
   .bio-duotone-placeholder {
-    max-width: 380px;
+    max-width: min(82vw, 340px);
+    margin: 0 auto;
+    overflow: hidden;
+    box-shadow: 0 24px 50px rgba(227, 38, 27, 0.18);
   }
 
   .bio-cta-btn {

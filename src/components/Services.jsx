@@ -1,77 +1,71 @@
 import { useRef } from 'react';
 import { useGSAP } from '@gsap/react';
-import { gsap } from 'gsap';
+import { gsap, prefersReducedMotion, scrollToTarget } from '../lib/motion';
+import { services } from '../data/portfolio';
+import RevealText from './ui/RevealText';
+import { ArrowIcon } from './ui/Icons';
 import '../styles/Services.css';
 
 export default function Services() {
   const servicesRef = useRef(null);
 
-  const servicesList = [
-    {
-      title: 'Frontend Development',
-      tags: ['React.js', 'Tailwind CSS', 'Micro-Animations'],
-    },
-    {
-      title: 'Backend Engineering',
-      tags: ['REST APIs', 'Database Design', 'Server Logic'],
-    },
-    {
-      title: 'Mobile App Development',
-      tags: ['React Native', 'iOS & Android', 'Cross-Platform'],
-    },
-    {
-      title: 'Custom Dashboards',
-      tags: ['CRM Portals', 'Admin Panels', 'Data Analytics'],
-    },
-  ];
-
   useGSAP(() => {
-    let mm = gsap.matchMedia();
+    if (prefersReducedMotion()) return;
 
-    mm.add({
-      isDesktop: "(min-width: 769px)",
-      isMobile: "(max-width: 768px)"
-    }, (context) => {
-      let { isMobile } = context.conditions;
-
-      gsap.from('.services-row', {
-        y: isMobile ? 30 : 60,
-        x: isMobile ? 0 : -25, // Remove x translation on mobile to avoid overflow
-        opacity: 0,
-        duration: 0.8,
-        stagger: 0.12,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: servicesRef.current,
-          start: 'top 85%',
-          toggleActions: 'play none none reverse',
-        },
+    gsap.utils.toArray('.services-row').forEach((row) => {
+      const tl = gsap.timeline({
+        scrollTrigger: { trigger: row, start: 'top 90%', once: true },
       });
+      tl.from(row.querySelector('.services-line'), { scaleX: 0, duration: 1.2, ease: 'expo.inOut' });
+      const inner = row.querySelector('.services-row-inner');
+      if (inner) tl.from(inner, { y: 50, opacity: 0, duration: 1, ease: 'expo.out' }, 0.2);
     });
   }, { scope: servicesRef });
 
   return (
     <section ref={servicesRef} id="services" className="services-section">
       <div className="services-container">
-        <h2 className="services-heading">Services</h2>
-        
-        <div className="services-list">
-          {servicesList.map((service, index) => (
-            <div className="services-row" key={index}>
-              <div className="service-title-col">
-                <h3 className="service-title">{service.title}</h3>
-              </div>
-              <div className="service-tags-col">
-                {service.tags.map((tag, tagIdx) => (
-                  <span className="service-tag" key={tagIdx}>
-                    {tagIdx > 0 && <span className="tag-separator"> • </span>}
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </div>
-          ))}
+        <div className="services-header">
+          <div>
+            <span className="eyebrow">Services</span>
+            <RevealText className="services-heading">{'How I can\nhelp you'}</RevealText>
+          </div>
+          <p className="services-intro">
+            I build products end to end — interface, API and infrastructure — so ideas ship as one
+            coherent, fast experience.
+          </p>
         </div>
+
+        <ul className="services-list">
+          {services.map((service, index) => (
+            <li className="services-row" key={service.title}>
+              <span className="services-line" aria-hidden="true" />
+              <a
+                href="#contact"
+                className="services-row-inner"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToTarget('#contact');
+                }}
+              >
+                <span className="service-number">0{index + 1}</span>
+                <h3 className="service-title">{service.title}</h3>
+                <p className="service-description">{service.description}</p>
+                <span className="service-tags">
+                  {service.tags.map((tag) => (
+                    <span className="service-tag" key={tag}>{tag}</span>
+                  ))}
+                </span>
+                <span className="service-arrow" aria-hidden="true">
+                  <ArrowIcon />
+                </span>
+              </a>
+            </li>
+          ))}
+          <li className="services-row services-row--end" aria-hidden="true">
+            <span className="services-line" />
+          </li>
+        </ul>
       </div>
     </section>
   );

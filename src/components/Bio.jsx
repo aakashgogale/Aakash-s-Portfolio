@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { scrollToTarget } from '../lib/motion';
 import '../styles/Bio.css';
 
 export default function Bio({ animatedByGSAP = false }) {
@@ -22,14 +23,7 @@ export default function Bio({ animatedByGSAP = false }) {
 
   const handleGetStartedClick = (e) => {
     e.preventDefault();
-    const element = document.querySelector('#contact');
-    if (element) {
-      if (window.lenis) {
-        window.lenis.scrollTo(element, { offset: 0, duration: 1.5 });
-      } else {
-        element.scrollIntoView({ behavior: 'smooth' });
-      }
-    }
+    scrollToTarget('#contact');
   };
 
   return (
@@ -54,7 +48,19 @@ export default function Bio({ animatedByGSAP = false }) {
 
           {/* Center Column: Landing placeholder for Hero portrait scroll-morph */}
           <motion.div className="bio-col bio-col-center" variants={animatedByGSAP ? {} : fadeUpVariants}>
-            <div className="bio-duotone-placeholder" />
+            <div className="bio-duotone-placeholder">
+              {!animatedByGSAP && (
+                <img
+                  className="bio-portrait"
+                  src="/img/portrait-red.webp"
+                  alt="Aakash Gogale in a red-lit studio portrait"
+                  width="820"
+                  height="1093"
+                  loading="lazy"
+                  decoding="async"
+                />
+              )}
+            </div>
           </motion.div>
 
           {/* Right Column: Key details + CTA */}
@@ -74,9 +80,9 @@ export default function Bio({ animatedByGSAP = false }) {
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.98 }}
             >
-              <span>Get Started</span>
+              <span>Let's work together</span>
               <span className="cta-arrow-circle">
-                <svg viewBox="0 0 24 24" className="cta-arrow-svg">
+                <svg viewBox="0 0 24 24" className="cta-arrow-svg" aria-hidden="true">
                   <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </span>

@@ -1,55 +1,55 @@
 import { useRef } from 'react';
 import { useGSAP } from '@gsap/react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { gsap, prefersReducedMotion } from '../lib/motion';
 import '../styles/Marquee.css';
 
-gsap.registerPlugin(ScrollTrigger);
+const fullText =
+  'From idea to launch. Clean, scalable digital products built to move fast, stay simple, and perform in real-world use, driven by clarity, structured systems, and intentional design.';
 
 export default function Marquee() {
   const marqueeRef = useRef(null);
 
-  const fullText = "From idea to launch. Clean, scalable digital products built to move fast, stay simple, and perform in real-world use, driven by clarity, structured systems, and intentional design.";
-
   useGSAP(() => {
+    if (prefersReducedMotion()) return;
     const words = gsap.utils.toArray('.reveal-word');
-    
-    // Create ScrollTrigger timeline on the section container
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: marqueeRef.current,
-        start: 'top 10%', // Pins the 80vh section at y=10vh so text is centered at y=50vh
-        end: '+=120%', // Scroll distance to complete the pin and reveal
-        scrub: 1,
-        pin: true, // Pins the viewport to keep the text centered
-        anticipatePin: 1, // Lookahead calculation for buttery-smooth pinning transition
-        invalidateOnRefresh: true,
-      },
+
+    const mm = gsap.matchMedia();
+
+    // Desktop/tablet: pin the sentence and fill it in while scrolling
+    mm.add('(min-width: 769px)', () => {
+      gsap.timeline({
+        scrollTrigger: {
+          trigger: marqueeRef.current,
+          start: 'top 10%',
+          end: '+=110%',
+          scrub: 0.6,
+          pin: true,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+        },
+      }).fromTo(words, { opacity: 0.14 }, { opacity: 1, stagger: 0.1, ease: 'none' });
     });
 
-    // Stagger word color from a brighter gray to solid dark
-    tl.fromTo(
-      words,
-      { 
-        opacity: 0.45, // Brighter and visible on load
-        color: '#8e8e8e'
-      },
-      {
-        opacity: 1,
-        color: '#121212',
-        stagger: 0.1,
-        ease: 'none',
-      }
-    );
+    // Phones: no pin (it leaves dead space) — the sentence fills as it scrolls past
+    mm.add('(max-width: 768px)', () => {
+      gsap.timeline({
+        scrollTrigger: {
+          trigger: marqueeRef.current,
+          start: 'top 75%',
+          end: 'bottom 45%',
+          scrub: 0.5,
+        },
+      }).fromTo(words, { opacity: 0.14 }, { opacity: 1, stagger: 0.1, ease: 'none' });
+    });
   }, { scope: marqueeRef });
 
   return (
     <section ref={marqueeRef} id="marquee" className="marquee-section">
       <div className="marquee-container">
-        <h2 className="marquee-text">
-          {/* Split the entire sentence so every word starts at low opacity and turns black */}
+        <span className="eyebrow marquee-eyebrow">What I do</span>
+        <h2 className="marquee-text" aria-label={fullText}>
           {fullText.split(' ').map((word, index) => (
-            <span key={index} className="reveal-word">
+            <span key={index} className="reveal-word" aria-hidden="true">
               {word}{' '}
             </span>
           ))}

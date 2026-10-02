@@ -89,14 +89,8 @@
     padding-bottom: 0 !important; /* Override standard padding for exact alignment */
   }
 
-  /* GPU Acceleration and performance optimizations */
-  .hero-portrait-wrapper {
-    will-change: transform, border-radius, box-shadow;
-  }
-
-  .hero-portrait-placeholder {
-    will-change: transform;
-  }
+  /* No will-change on the portrait: it scales up during the morph, and a
+     promoted layer would stay rasterised at its small starting size (blurry). */
 
   .hero-headline,
   .hero-bottom-left,

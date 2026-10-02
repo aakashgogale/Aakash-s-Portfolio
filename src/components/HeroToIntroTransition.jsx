@@ -17,17 +17,10 @@ export default function HeroToIntroTransition() {
     return false;
   });
 
-  // 1. Preload images on mount to prevent layout flash/flicker + force refresh once layout settles
+  // 1. Refresh trigger positions once layout and fonts have settled
   useEffect(() => {
-    const imgA = new Image();
-    imgA.src = '/img/imgone.png';
-    const imgB = new Image();
-    imgB.src = '/img/imgtwo.png';
-
-    const timer = setTimeout(() => {
-      ScrollTrigger.refresh();
-    }, 350);
-
+    const timer = setTimeout(() => ScrollTrigger.refresh(), 350);
+    document.fonts?.ready.then(() => ScrollTrigger.refresh());
     return () => clearTimeout(timer);
   }, []);
 
@@ -123,7 +116,7 @@ export default function HeroToIntroTransition() {
       }, 0.3);
 
       // B. Fade out Hero background headings, footer row, and floating decorations gradually
-      tl.to('.hero-headline', {
+      tl.to('.hero-headline, .hero-eyebrow', {
         y: -100,
         opacity: 0,
         ease: 'power1.inOut',

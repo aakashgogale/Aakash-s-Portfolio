@@ -1,167 +1,123 @@
 import { useEffect, useRef } from 'react';
 import { useGSAP } from '@gsap/react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { gsap, hasFinePointer, onIntroDone, prefersReducedMotion } from '../lib/motion';
+import { profile } from '../data/portfolio';
 import '../styles/Hero.css';
 
-gsap.registerPlugin(ScrollTrigger);
+function SplitLine({ text, className }) {
+  return (
+    <div className="title-line-mask">
+      <span className={className} aria-hidden="true">
+        {[...text].map((char, i) => (
+          <span className="hero-char" key={i}>{char}</span>
+        ))}
+      </span>
+    </div>
+  );
+}
 
 export default function Hero({ animatedByGSAP = false }) {
   const heroRef = useRef(null);
-  const portraitRef = useRef(null);
 
   useGSAP(() => {
-    let mm = gsap.matchMedia();
+    const reduced = prefersReducedMotion();
+    const mm = gsap.matchMedia();
 
-    mm.add({
-      isDesktop: "(min-width: 769px)",
-      isMobile: "(max-width: 768px)"
-    }, (context) => {
-      let { isDesktop, isMobile } = context.conditions;
+    mm.add({ isMobile: '(max-width: 768px)' }, (context) => {
+      const { isMobile } = context.conditions;
 
-      // 1. Initial page load fade-ins
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-      tl.from('.hero-title-line-1', { y: isMobile ? 60 : 100, opacity: 0, duration: 1.0, delay: 0.2 })
-        .from('.hero-title-line-2', { y: isMobile ? 60 : 100, opacity: 0, duration: 1.0 }, '-=0.8')
-        .from('.hero-portrait-placeholder', { scale: 0.9, opacity: 0, duration: 1.2 }, '-=0.8')
-        .from('.hero-bottom-left span', { x: -40, opacity: 0, duration: 0.8 }, '-=1.0')
-        .from('.hero-bottom-right span', { x: 40, opacity: 0, duration: 0.8 }, '-=1.0')
-        .from('.sparkle-left .shape-anim-wrapper', { scale: 0, opacity: 0, duration: 0.8 }, '-=1.0')
-        .from('.sparkle-right .shape-anim-wrapper', { scale: 0, opacity: 0, duration: 0.8 }, '-=1.0');
+      // 1. Entrance — built paused, played when the preloader curtain lifts
+      const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
+      tl.from('.hero-char', { yPercent: 115, rotate: 6, duration: 1.3, stagger: 0.035 }, 0.1)
+        .from('.hero-eyebrow', { y: 20, opacity: 0, duration: 1 }, 0.3)
+        .fromTo(
+          '.hero-portrait-wrapper',
+          { clipPath: 'inset(100% 0% 0% 0% round 16px)' },
+          { clipPath: 'inset(0% 0% 0% 0% round 16px)', duration: 1.4, ease: 'expo.inOut', clearProps: 'clipPath' },
+          0.2,
+        )
+        .from('.hero-portrait-wrapper .hero-portrait', { scale: 1.35, duration: 1.8 }, 0.2)
+        .from('.hero-bottom-left span', { yPercent: 100, opacity: 0, duration: 1 }, 0.6)
+        .from('.hero-bottom-right span', { yPercent: 100, opacity: 0, duration: 1 }, 0.7)
+        .from('.sparkle-left .shape-anim-wrapper, .sparkle-right .shape-anim-wrapper', {
+          scale: 0, rotate: -90, opacity: 0, duration: 1.2, ease: 'back.out(1.6)', stagger: 0.1,
+        }, 0.6);
 
-      // 2. Slow continuous floating + rotating loops for SVGs
-      gsap.to('.sparkle-left .shape-anim-wrapper', {
-        y: isMobile ? 5 : 10,
-        rotation: 360,
-        duration: 12,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
-      });
+      if (reduced) tl.progress(1);
+      const offIntro = onIntroDone(() => tl.play());
 
-      gsap.to('.sparkle-right .shape-anim-wrapper', {
-        y: isMobile ? -5 : -10,
-        rotation: -360,
-        duration: 15,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
-      });
-
-      if (animatedByGSAP) {
-        return;
-      }
-
-      // 3. Dynamic Scroll Trigger for Portrait Image morphing down to Bio section
-      const morphTimeline = gsap.timeline({
+      // 2. Slow floating loops — paused whenever the hero is off-screen
+      const loops = reduced ? [] : [
+        gsap.to('.sparkle-left .shape-anim-wrapper', {
+          y: isMobile ? 5 : 10, rotation: 360, duration: 12, repeat: -1, yoyo: true, ease: 'sine.inOut',
+        }),
+        gsap.to('.sparkle-right .shape-anim-wrapper', {
+          y: isMobile ? -5 : -10, rotation: -360, duration: 15, repeat: -1, yoyo: true, ease: 'sine.inOut',
+        }),
+      ];
+      gsap.timeline({
         scrollTrigger: {
-          trigger: '.hero-section',
-          start: 'bottom bottom',
+          trigger: heroRef.current,
+          start: 'top bottom',
           end: 'bottom top',
-          scrub: true,
-          invalidateOnRefresh: true,
-        }
+          onToggle: (self) => loops.forEach((l) => l.paused(!self.isActive)),
+        },
       });
 
-      if (isDesktop) {
-        const targetY = () => {
-          const heroImg = document.querySelector('.hero-portrait-wrapper');
-          const bioCard = document.querySelector('.bio-duotone-placeholder');
-          if (heroImg && bioCard) {
-            const heroRect = heroImg.getBoundingClientRect();
-            const bioRect = bioCard.getBoundingClientRect();
-            const scrollTop = window.scrollY || document.documentElement.scrollTop;
-            const heroTop = heroRect.top + scrollTop;
-            const bioTop = bioRect.top + scrollTop;
-            return bioTop - heroTop;
-          }
-          return window.innerHeight * 0.85;
-        };
-
-        const targetWidth = () => {
-          const bioCard = document.querySelector('.bio-duotone-placeholder');
-          return bioCard ? bioCard.offsetWidth : 320;
-        };
-
-        const targetHeight = () => {
-          const bioCard = document.querySelector('.bio-duotone-placeholder');
-          return bioCard ? bioCard.offsetHeight : 400;
-        };
-
-        // Morph the wrapper position and dimensions smoothly
-        morphTimeline.to('.hero-portrait-wrapper', {
-          y: targetY,
-          width: targetWidth,
-          height: targetHeight,
-          borderRadius: '24px',
-          boxShadow: '0 24px 50px rgba(255, 51, 0, 0.15)',
-          ease: 'power2.inOut',
-          duration: 1,
-        }, 0);
-
-        // Continuous 3D flip (0 to 180 degrees) over the entire scroll path
-        morphTimeline.to('.hero-portrait-wrapper', {
-          rotationY: 180, // 3D Flip
+      // 3. Below desktop the pinned morph is off: flip the portrait as the hero scrolls away
+      if (!animatedByGSAP && !reduced) {
+        gsap.to('.hero-portrait-wrapper', {
+          rotationY: 180,
+          scale: 0.85,
           ease: 'none',
-          duration: 1,
-        }, 0);
-      } else {
-        // On Mobile: Simplistic fade out and flip, instead of flying to bio section
-        morphTimeline.to('.hero-portrait-wrapper', {
-          opacity: 0.2,
-          scale: 0.8,
-          rotationY: 180, // 3D Flip
-          ease: 'none',
-          duration: 1,
-        }, 0);
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        });
       }
+
+      return () => offIntro();
     });
-  }, { scope: heroRef });
+  }, { scope: heroRef, dependencies: [animatedByGSAP], revertOnUpdate: true });
 
-  // 4. Mouse Move Cursor Parallax (shapes shift opposite to cursor)
+  // 4. Cursor parallax for the floating shapes (mouse/trackpad only)
   useEffect(() => {
-    // Only execute parallax on desktop
-    if (window.innerWidth <= 768) return;
+    if (!hasFinePointer() || prefersReducedMotion()) return undefined;
+    const root = heroRef.current;
+    const left = root.querySelector('.sparkle-left');
+    const right = root.querySelector('.sparkle-right');
+    const lx = gsap.quickTo(left, 'x', { duration: 1.2, ease: 'power2.out' });
+    const ly = gsap.quickTo(left, 'y', { duration: 1.2, ease: 'power2.out' });
+    const rx = gsap.quickTo(right, 'x', { duration: 1.4, ease: 'power2.out' });
+    const ry = gsap.quickTo(right, 'y', { duration: 1.4, ease: 'power2.out' });
 
-    const handleMouseMove = (e) => {
-      const { clientX, clientY } = e;
-      const width = window.innerWidth;
-      const height = window.innerHeight;
-      
-      const xForce = 0.04;
-      const yForce = 0.04;
-      
-      // Calculate offset from center
-      const xPos = -(clientX - width / 2) * xForce;
-      const yPos = -(clientY - height / 2) * yForce;
-
-      gsap.to('.sparkle-left.shape-parallax-wrapper', {
-        x: xPos,
-        y: yPos,
-        duration: 1.2,
-        ease: 'power2.out',
-        overwrite: 'auto',
-      });
-
-      gsap.to('.sparkle-right.shape-parallax-wrapper', {
-        x: xPos * 1.3,
-        y: yPos * 1.3,
-        duration: 1.4,
-        ease: 'power2.out',
-        overwrite: 'auto',
-      });
+    const onMove = (e) => {
+      const x = -(e.clientX - window.innerWidth / 2) * 0.04;
+      const y = -(e.clientY - window.innerHeight / 2) * 0.04;
+      lx(x);
+      ly(y);
+      rx(x * 1.3);
+      ry(y * 1.3);
     };
-
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
+    window.addEventListener('pointermove', onMove, { passive: true });
+    return () => window.removeEventListener('pointermove', onMove);
   }, []);
 
   return (
     <section ref={heroRef} id="hero" className="hero-section">
-      {/* Main Headline Container */}
       <div className="hero-title-container">
-        {/* Left Floating Shape */}
-        <div className="sparkle-left shape-parallax-wrapper">
+        <p className="hero-eyebrow">
+          <span className="hero-eyebrow-dot" aria-hidden="true" />
+          <span>
+            <span className="hero-eyebrow-name">{profile.name} — </span>
+            {profile.role}, {profile.location}
+          </span>
+        </p>
+
+        <div className="sparkle-left shape-parallax-wrapper" aria-hidden="true">
           <div className="shape-anim-wrapper">
             <svg viewBox="0 0 100 100" className="glossy-svg">
               <defs>
@@ -170,32 +126,26 @@ export default function Hero({ animatedByGSAP = false }) {
                   <stop offset="100%" stopColor="#080808" />
                 </linearGradient>
                 <linearGradient id="rimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#8b5cf6" />
-                  <stop offset="100%" stopColor="#3b82f6" />
+                  <stop offset="0%" stopColor="#ff6a3d" />
+                  <stop offset="100%" stopColor="#E3261B" />
                 </linearGradient>
               </defs>
-              <path 
-                d="M50,5 C50,35 65,50 95,50 C65,50 50,65 50,95 C50,65 35,50 5,50 C35,50 50,35 50,5 Z" 
-                fill="url(#glassGrad)" 
-                stroke="url(#rimGrad)" 
+              <path
+                d="M50,5 C50,35 65,50 95,50 C65,50 50,65 50,95 C50,65 35,50 5,50 C35,50 50,35 50,5 Z"
+                fill="url(#glassGrad)"
+                stroke="url(#rimGrad)"
                 strokeWidth="2.5"
               />
             </svg>
           </div>
         </div>
 
-        {/* Heading lines with mask overlay for nice entrance */}
-        <h1 className="hero-headline">
-          <div className="title-line-mask">
-            <span className="hero-title-line-1">SOFTWARE</span>
-          </div>
-          <div className="title-line-mask">
-            <span className="hero-title-line-2">DEVELOPER</span>
-          </div>
+        <h1 className="hero-headline" aria-label="Software Developer">
+          <SplitLine text="SOFTWARE" className="hero-title-line-1" />
+          <SplitLine text="DEVELOPER" className="hero-title-line-2" />
         </h1>
 
-        {/* Right Floating Shape */}
-        <div className="sparkle-right shape-parallax-wrapper">
+        <div className="sparkle-right shape-parallax-wrapper" aria-hidden="true">
           <div className="shape-anim-wrapper">
             <svg viewBox="0 0 100 100" className="glossy-svg">
               <defs>
@@ -204,14 +154,14 @@ export default function Hero({ animatedByGSAP = false }) {
                   <stop offset="100%" stopColor="#0a0a0a" />
                 </linearGradient>
                 <linearGradient id="rimGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#3b82f6" />
-                  <stop offset="100%" stopColor="#ec4899" />
+                  <stop offset="0%" stopColor="#E3261B" />
+                  <stop offset="100%" stopColor="#ffb199" />
                 </linearGradient>
               </defs>
-              <path 
-                d="M65,5 L25,55 L50,55 L35,95 L75,45 L50,45 Z" 
-                fill="url(#glassGrad2)" 
-                stroke="url(#rimGrad2)" 
+              <path
+                d="M65,5 L25,55 L50,55 L35,95 L75,45 L50,45 Z"
+                fill="url(#glassGrad2)"
+                stroke="url(#rimGrad2)"
                 strokeWidth="2.5"
               />
             </svg>
@@ -219,29 +169,30 @@ export default function Hero({ animatedByGSAP = false }) {
         </div>
       </div>
 
-      {/* Bottom Metadata & Portrait Row */}
       <div className="hero-bottom-row">
         <div className="hero-bottom-left"><span>©2026</span></div>
-        
-        {/* Unified Portrait Photo Container with Placeholder to prevent layout shifts */}
+
         <div className="hero-portrait-placeholder">
           <div className="hero-portrait-wrapper">
-            {/* Front Face: imgone.png */}
             <div className="portrait-face front-face">
-              <img 
-                ref={portraitRef}
-                src="/img/imgone.png" 
-                alt="Aakash Portrait Front" 
+              <img
+                src="/img/portrait-mono.webp"
+                alt={`${profile.name}, portrait`}
                 className="hero-portrait"
+                width="820"
+                height="939"
+                fetchPriority="high"
+                decoding="async"
               />
             </div>
-            
-            {/* Back Face: imgtwo.png */}
             <div className="portrait-face back-face">
-              <img 
-                src="/img/imgtwo.png" 
-                alt="Aakash Portrait Back" 
+              <img
+                src="/img/portrait-red.webp"
+                alt=""
                 className="hero-portrait"
+                width="820"
+                height="1093"
+                decoding="async"
               />
             </div>
           </div>

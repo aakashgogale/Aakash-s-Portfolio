@@ -1,0 +1,428 @@
+html.cs-open,
+html.cs-open body {
+  overflow: hidden;
+}
+
+.cs-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  background: rgba(10, 10, 10, 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.cs-panel {
+  position: absolute;
+  inset: 3vh 0 0 0;
+  background: var(--surface-black);
+  color: var(--text-on-dark);
+  border-radius: 28px 28px 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.cs-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px clamp(20px, 4vw, 48px);
+  background: linear-gradient(var(--surface-black) 60%, rgba(17, 17, 17, 0));
+}
+
+.cs-topbar-label {
+  font-family: var(--font-headings);
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted-on-dark);
+}
+
+.cs-topbar-count {
+  color: var(--cs-accent);
+  margin-left: 8px;
+}
+
+.cs-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-on-dark);
+  color: var(--text-on-dark);
+  padding: 8px 8px 8px 18px;
+  border-radius: 100px;
+  font-family: var(--font-headings);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.cs-close-x {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--bg-cream);
+  transition: transform 0.5s var(--ease-out);
+}
+
+.cs-close-x::before,
+.cs-close-x::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 13px;
+  height: 1.6px;
+  background: var(--surface-black);
+  border-radius: 2px;
+}
+
+.cs-close-x::before { transform: translate(-50%, -50%) rotate(45deg); }
+.cs-close-x::after { transform: translate(-50%, -50%) rotate(-45deg); }
+
+@media (hover: hover) {
+  .cs-close:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .cs-close:hover .cs-close-x {
+    transform: rotate(90deg);
+  }
+}
+
+.cs-body {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px clamp(20px, 4vw, 48px) 80px;
+}
+
+.cs-intro {
+  padding: 4vh 0 48px;
+}
+
+.cs-type {
+  font-family: var(--font-headings);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted-on-dark);
+  margin-bottom: 18px;
+}
+
+.cs-title {
+  font-family: var(--font-headings);
+  font-weight: 600;
+  font-size: clamp(56px, 11vw, 168px);
+  letter-spacing: -0.055em;
+  line-height: 0.88;
+}
+
+.cs-tagline {
+  margin-top: 20px;
+  font-family: var(--font-headings);
+  font-weight: 500;
+  font-size: clamp(20px, 2.4vw, 30px);
+  color: var(--cs-accent);
+}
+
+.cs-hero {
+  aspect-ratio: 16 / 9.4;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.cs-meta {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  padding: 40px 0;
+  border-bottom: 1px solid var(--border-on-dark);
+}
+
+.cs-meta dt {
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted-on-dark);
+  margin-bottom: 8px;
+}
+
+.cs-meta dd {
+  font-family: var(--font-headings);
+  font-weight: 500;
+  font-size: 17px;
+}
+
+.cs-meta-links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cs-meta-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-on-dark);
+  text-decoration: none;
+  width: fit-content;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0% 1px no-repeat;
+  transition: background-size 0.4s var(--ease-out), color 0.3s ease;
+}
+
+.cs-ext {
+  width: 13px;
+  height: 13px;
+}
+
+@media (hover: hover) {
+  .cs-meta-links a:hover {
+    background-size: 100% 1px;
+    color: var(--cs-accent);
+  }
+}
+
+.cs-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+  gap: 40px;
+  padding: 56px 0;
+  border-bottom: 1px solid var(--border-on-dark);
+}
+
+.cs-section-label {
+  font-family: var(--font-headings);
+  font-weight: 500;
+  font-size: 14px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted-on-dark);
+}
+
+.cs-overview {
+  font-family: var(--font-headings);
+  font-weight: 500;
+  font-size: clamp(20px, 2.1vw, 28px);
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+}
+
+.cs-highlights {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.cs-highlights li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 12px;
+  padding: 20px 0;
+  border-top: 1px solid var(--border-on-dark);
+}
+
+.cs-highlights li:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.cs-highlight-num {
+  font-family: var(--font-headings);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--cs-accent);
+  padding-top: 3px;
+}
+
+.cs-highlights p {
+  font-size: 17px;
+  line-height: 1.6;
+  color: rgba(242, 239, 232, 0.85);
+}
+
+.cs-stack {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cs-stack li {
+  font-size: 14px;
+  font-weight: 500;
+  padding: 9px 16px;
+  border-radius: 100px;
+  border: 1px solid var(--border-on-dark);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.cs-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 20px;
+  padding-top: 56px;
+}
+
+.cs-shot {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border-on-dark);
+  background: #1b1b1b;
+}
+
+.cs-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 56px;
+}
+
+.cs-ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 24px;
+  height: 54px;
+  border-radius: 100px;
+  border: 1px solid var(--border-on-dark);
+  color: var(--text-on-dark);
+  text-decoration: none;
+  font-family: var(--font-headings);
+  font-weight: 600;
+  font-size: 15px;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.cs-gh {
+  width: 18px;
+  height: 18px;
+}
+
+@media (hover: hover) {
+  .cs-ghost-btn:hover {
+    background: var(--text-on-dark);
+    color: var(--surface-black);
+  }
+}
+
+.cs-next {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  margin-top: 80px;
+  padding: 48px 0 0;
+  border: none;
+  border-top: 1px solid var(--border-on-dark);
+  background: none;
+  color: var(--text-on-dark);
+  cursor: pointer;
+  text-align: left;
+}
+
+.cs-next-label {
+  font-family: var(--font-headings);
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted-on-dark);
+}
+
+.cs-next-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  font-family: var(--font-headings);
+  font-weight: 600;
+  font-size: clamp(44px, 8vw, 110px);
+  letter-spacing: -0.05em;
+  line-height: 1;
+  transition: color 0.4s ease;
+}
+
+.cs-next-arrow {
+  width: 0.6em;
+  height: 0.6em;
+  transition: transform 0.6s var(--ease-out);
+}
+
+@media (hover: hover) {
+  .cs-next:hover .cs-next-name {
+    color: var(--cs-accent);
+  }
+  .cs-next:hover .cs-next-arrow {
+    transform: translateX(0.15em);
+  }
+}
+
+@media (max-width: 768px) {
+  .cs-panel {
+    inset: 0;
+    border-radius: 0;
+  }
+
+  .cs-topbar {
+    padding: 12px 16px;
+  }
+
+  .cs-body {
+    padding: 8px 16px 64px;
+  }
+
+  .cs-intro {
+    padding: 16px 0 32px;
+  }
+
+  .cs-hero {
+    aspect-ratio: 4 / 3.4;
+    border-radius: 16px;
+  }
+
+  .cs-meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 16px;
+    padding: 28px 0;
+  }
+
+  .cs-section {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 36px 0;
+  }
+
+  .cs-highlights p {
+    font-size: 15px;
+  }
+
+  .cs-gallery,
+  .cs-actions {
+    padding-top: 36px;
+  }
+
+  .cs-actions .pill-btn,
+  .cs-ghost-btn {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .cs-next {
+    margin-top: 56px;
+    padding-top: 32px;
+  }
+}

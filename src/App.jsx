@@ -1,32 +1,37 @@
 import useLenis from './hooks/useLenis';
+import Preloader from './components/Preloader';
+import Cursor from './components/Cursor';
 import Nav from './components/Nav';
 import HeroToIntroTransition from './components/HeroToIntroTransition';
 import Marquee from './components/Marquee';
+import TechMarquee from './components/TechMarquee';
 import Services from './components/Services';
 import Projects from './components/Projects';
-import Testimonials from './components/Testimonials';
-import Blog from './components/Blog';
+import Experience from './components/Experience';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 
 function App() {
-  // Initialize global Lenis smooth scrolling and sync it with GSAP's ScrollTrigger ticker
+  // Global Lenis smooth scrolling, synced with GSAP's ScrollTrigger ticker
   useLenis();
 
   return (
     <>
-      {/* Global SVG paper-like grain/noise overlay */}
-      <div className="noise-overlay" />
+      <a href="#work" className="skip-link">Skip to projects</a>
+      <Preloader />
+      <Cursor />
 
-      {/* Structured Sections */}
+      {/* Paper-like grain overlay */}
+      <div className="noise-overlay" aria-hidden="true" />
+
       <Nav />
       <main>
         <HeroToIntroTransition />
         <Marquee />
+        <TechMarquee />
         <Services />
         <Projects />
-        <Testimonials />
-        <Blog />
+        <Experience />
         <Contact />
       </main>
       <Footer />
